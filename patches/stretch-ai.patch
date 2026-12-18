@@ -1,0 +1,48 @@
+diff --git a/src/stretch/mapping/voxel/voxel_dynamem.py b/src/stretch/mapping/voxel/voxel_dynamem.py
+index 0d24ec4..18ae932 100644
+--- a/src/stretch/mapping/voxel/voxel_dynamem.py
++++ b/src/stretch/mapping/voxel/voxel_dynamem.py
+@@ -257,6 +257,7 @@ class SparseVoxelMap(SparseVoxelMapBase):
+             # Remove "visited" points containing observations of the robot
+             obstacles *= (1 - self._visited).bool()
+ 
++        unpadded_obstacles = obstacles
+         if self.dilate_obstacles_kernel is not None:
+             obstacles = binary_dilation(
+                 obstacles.float().unsqueeze(0).unsqueeze(0),
+@@ -303,10 +304,11 @@ class SparseVoxelMap(SparseVoxelMapBase):
+             plt.show()
+ 
+         # Set the boundary in case the robot runs out from the environment
+-        obstacles[0:30, :] = True
+-        obstacles[-30:, :] = True
+-        obstacles[:, 0:30] = True
+-        obstacles[:, -30:] = True
++        for layer in (unpadded_obstacles, obstacles):
++            layer[:30, :] = True
++            layer[-30:, :] = True
++            layer[:, :30] = True
++            layer[:, -30:] = True
+         # Generate exploration heuristic to prevent robot from staying around the boundary
+         if history_soft is not None:
+             history_soft[0:35, :] = history_soft.max().item()
+@@ -316,6 +318,7 @@ class SparseVoxelMap(SparseVoxelMapBase):
+ 
+         # Update cache
+         self._map2d = (obstacles, explored)
++        self.unpadded_obstacles = unpadded_obstacles
+         self._2d_last_updated = self._seq
+         self._history_soft = history_soft
+         if not return_history_id:
+diff --git a/src/stretch/motion/constants.py b/src/stretch/motion/constants.py
+index 9bbbf58..249fcd6 100644
+--- a/src/stretch/motion/constants.py
++++ b/src/stretch/motion/constants.py
+@@ -20,6 +20,7 @@ MANIP_STRETCH_URDF = get_full_config_path("urdf/stretch.urdf")
+ STRETCH_GRASP_FRAME = "link_grasp_center"
+ STRETCH_CAMERA_FRAME = "camera_color_optical_frame"
+ STRETCH_BASE_FRAME = "base_link"
++GRIPPER_CLOSE_RATE_RAD_S = 0.45
+ 
+ # Offsets required for "link_straight_gripper" grasp frame
+ STRETCH_STANDOFF_DISTANCE = 0.235

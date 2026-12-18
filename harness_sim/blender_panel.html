@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blender · Wrist planning</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:#172e36}
+main{margin:32px auto;max-width:1130px;padding:22px;background:white;border:1px solid #dce5e2;border-radius:18px}
+.embed{overflow:hidden}.embed main{margin:0}header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:19px;margin:0}small,a{font-size:12px;color:#60777a;overflow-wrap:anywhere}
+a{color:#087266}#state{color:#087266;font-weight:650}#state.warn,#error,.warn{color:#ac491d}
+#banner{margin:15px 0;background:#edf5f3;padding:11px 14px;border-radius:9px;overflow-wrap:anywhere}
+#summary{margin-left:auto;font-variant-numeric:tabular-nums}#why{font-size:13px;max-height:100px;overflow:auto}
+img{display:block;background:#101b29;border-radius:11px;width:100%}
+nav{margin:12px 0}select,button{font:inherit;color:inherit;border:1px solid #cad8d4;background:white;border-radius:7px;padding:6px 9px;max-width:100%}
+button{cursor:pointer}button:hover{background:#edf5f3}button:disabled{opacity:.4;cursor:default}
+#metrics{color:#516c72;font-size:13px;overflow-wrap:anywhere}
+section{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-top:15px}
+h2{font-size:14px;margin:0 0 7px}ol{list-style:none;padding:0;margin:0;max-height:202px;overflow:auto;font-size:13px}
+li{border-top:1px solid #e4ece9;padding:7px 0;display:flex;gap:9px;overflow-wrap:anywhere}
+b{font-weight:600}li b{font:12px/1.75 monospace;color:#60777a;flex:none}details{margin-top:9px;font-size:13px}
+summary{cursor:pointer;color:#087266}pre{font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;max-height:168px;overflow:auto}
+@media(max-width:680px){main{padding:12px;margin:0}section{grid-template-columns:1fr}#summary{margin:0}nav{gap:6px}}
+</style>
+<main>
+<header><div><h1>Blender · Wrist planning</h1><small id="run"></small></div><a id="open" href="/blender" target="_blank" rel="noopener" hidden>Open in new window ↗</a></header>
+<div id="error" role="alert"></div>
+<div id="banner"><div class="line"><span id="state" role="status">Waiting for planning events</span><span id="summary"></span></div><div id="why"></div><small id="ahead"></small></div>
+<div id="viewer" hidden>
+<a id="full" target="_blank" rel="noopener" title="View full image"><img id="image" alt="Blender top, side and oblique views"></a>
+<nav><select aria-label="Planning trials" id="choice"></select><button id="prev" aria-label="Previous trial">←</button><button id="next" aria-label="Next trial">→</button><button id="latest">Follow latest</button><small id="caption"></small></nav>
+<div id="metrics"></div><details id="path"><summary>View waypoints</summary><pre id="waypoints"></pre></details>
+</div>
+<section>
+<div><h2>Planning and execution</h2><ol id="events"></ol></div>
+<div><h2>Operator tool calls</h2><ol id="calls"></ol></div>
+</section>
+</main>
+<script>
+const replay=/*replay*/null, $=id=>document.getElementById(id);
+const embedded=window.parent!==window;
+if(embedded){
+  document.body.className="embed";
+  $("open").hidden=false;
+  new ResizeObserver(resize).observe(document.querySelector("main"));
+}
+let data, following=true, previous="";
+function resize(){
+  if(embedded&&data?.run)parent.postMessage({blenderHeight:document.querySelector("main").offsetHeight+1},location.origin);
+}
+function describe(e){
+  if(e.started)return ["Loading scene", [e.started.target,e.started.goal].filter(Boolean).join(" · ")];
+  if(e.planning)return ["Wrist planner is deciding","Step "+e.planning+" of 6"];
+  if(e.checking==="path_search")return ["Path search",e.feasible+" of "+e.checked+" feasible"];
+  if(e.wrist_update||e.remeasurement){
+    const m=e.wrist_update||e.remeasurement;
+    return [e.wrist_update?"Live wrist view":"Before dispatch",m.target?m.target+(m.verified?" verified":" unconfirmed"):"Free space"];
+  }
+  if(e.checking)return [e.checking==="inspect"?"Changing view":e.checking==="GraspGen-X"?"Checking GraspGen-X grasps":e.checking==="rotation"?"Checking wrist rotation":"Checking path","Candidates "+e.count];
+  if(e.previews)return ["Trial complete",e.previews.join(" · ")||"No preview available"];
+  if(e.submitted)return ["Submitted for review",e.submitted+" · "+e.scope];
+  if(e.ready)return ["Path ready for operator",e.ready];
+  if(e.yield_plan)return ["Operator requested execution","Awaiting plan and review"];
+  if(e.request)return ["More measurements requested",[e.request.tool,e.request.name,e.request.missing].filter(Boolean).join(" · "),true];
+  if(e.measured)return ["Operator observation received",[e.measured,e.surface].filter(Boolean).join(" · ")];
+  if(e.dispatch)return ["Dispatched, awaiting result",[e.dispatch.preview_id,e.dispatch.reason].join(" · ")];
+  if(e.executed)return [e.executed.reached===true?"Waypoint reached":e.executed.reached===false?"Waypoint not reached":"Execution finished", [e.executed.status,e.executed.reason].filter(Boolean).join(" · "),e.executed.reached===false];
+  if(e.cancelled)return ["Canceled",e.cancelled,true];
+  if(e.invalid_trial)return ["Invalid candidate",e.invalid_trial,true];
+  if(e.rejected)return ["Operator request rejected",e.rejected,true];
+  return ["Planning event",Object.keys(e)[0]];
+}
+function list(id,rows){
+  const items=rows.slice().reverse().map(e=>{
+    const li=document.createElement("li"), n=document.createElement("b"), span=document.createElement("span");
+    n.textContent="R"+e.round;
+    const [title,detail,warn]=id==="events"?describe(e):[e.tool,[e.name,e.status].filter(Boolean).join(" · "),e.reached===false];
+    span.textContent=[title,detail].filter(Boolean).join(" · ");
+    if(warn)span.className="warn";
+    li.append(n,span);
+    return li;
+  });
+  $(id).replaceChildren(...items);
+}
+function label(t){
+  const k=t.candidate;
+  const kind=t.rejected?"Rejected":(k==="current"||k.endsWith("_current"))?"Measured start":k.includes("_partial_")?"Reachable segment":t.preview_id||t.waypoints?.length?"Candidate path":"Camera view";
+  return "R"+t.round+" · "+kind+" · "+k;
+}
+function select(i){
+  const t=data.trials[i];
+  if(!t)return;
+  $("choice").selectedIndex=i;
+  $("prev").disabled=i===0;
+  $("next").disabled=i===data.trials.length-1;
+  $("latest").disabled=following;
+  $("full").hidden=!t.image;
+  if(t.image){
+    const url=replay?t.image:"/blender/"+t.image;
+    if($("image").getAttribute("src")!==url)$("image").src=url;
+    $("full").href=url;
+  }
+  $("caption").textContent=t.rejected?"Not rendered":(t.candidate==="current"||t.candidate.endsWith("_current"))?"Blue shows the measured gripper pose":!t.image?"Not selected for rendering":"Orange shows the simulated gripper · Purple shows the trial path";
+  const steps=t.waypoints||[];
+  $("metrics").textContent=t.rejected||[steps.length?"Waypoints "+steps.length:"",
+    t.travel_m!=null?"Travel "+t.travel_m.toFixed(3)+" m":"",
+    t.min_gap_m!=null?"Minimum sampled gap "+(1000*t.min_gap_m).toFixed(2)+" mm":"",
+    t.parameters?Object.entries(t.parameters).map(([key,v])=>key+" = "+v).join(", "):"",
+    t.patches?"Pad samples within 5 mm (left / right): "+["left","right"].map(side=>t.patches.pads["rubber_tip_"+side]?.samples??0).join(" / ")+" · Shared "+t.patches.shared_samples:"",
+    t.alignment==="near_center"?"Contact near center":t.alignment,
+    ...Object.entries(t.near||{}).map(([pad,xyz])=>(pad.endsWith("left")?"Left finger":"Right finger")+" nearest point ("+xyz.join(", ")+") m"),
+    t.note
+    ].filter(Boolean).join("   ·   ");
+  $("metrics").className=t.rejected?"warn":"";
+  $("path").hidden=!steps.length;
+  $("waypoints").textContent=steps.map((w,j)=>(j+1)+"  "+JSON.stringify(w)).join("\n");
+}
+$("choice").onchange=()=>{following=false;select($("choice").selectedIndex)};
+$("prev").onclick=()=>{following=false;select($("choice").selectedIndex-1)};
+$("next").onclick=()=>{following=false;select($("choice").selectedIndex+1)};
+function latestTrial(){
+  const last=data.trials.at(-1);
+  if(!last)return -1;
+  const prefix=last.candidate.replace(/_\d+$/,"")+"_";
+  const rendered=data.trials.findLastIndex(t=>t.round===last.round&&t.image&&t.candidate.startsWith(prefix));
+  return rendered>=0?rendered:data.trials.length-1;
+}
+$("latest").onclick=()=>{following=true;select(latestTrial())};
+function render(d){
+  data=d;
+  $("run").textContent=d.run+(d.status?" · "+d.status:replay?" · Replay":" · Live");
+  const events=d.events, last=events.at(-1);
+  const a=d.lookahead;
+  const phase={planning:"Planning",ready:"Draft ready",delivered:"Added to context",discarded:"Discarded",unavailable:"Unavailable"};
+  $("ahead").textContent=a?.status?["Operator plan · Round "+a.job+" · "+phase[a.status],a.step,a.verify,
+    a.base_goal?"Base target "+a.base_goal.join(", "):a.wrist_waypoints?.length?"Wrist waypoints "+a.wrist_waypoints.length:"",
+    a.route_error,a.error].filter(Boolean).join(" · "):"";
+  const end=last?.cancelled==="episode ended";
+  if(last){
+    const [title,detail,warn]=describe(end&&events.length>1?events.at(-2):last);
+    $("state").textContent=(end?"Last state · ":"")+title;
+    $("state").className=warn?"warn":"";
+    $("why").textContent=detail;
+  }
+  const submitted=new Set(events.map(e=>e.submitted||e.ready||e.dispatch?.preview_id).filter(Boolean));
+  $("summary").textContent="Submitted "+submitted.size+"   ·   Dispatched "+events.filter(e=>e.dispatch).length+"   ·   move_gripper calls "+d.calls.filter(c=>c.tool==="move_gripper").length;
+  $("viewer").hidden=!d.trials.length;
+  const selected=$("choice").value;
+  $("choice").replaceChildren(...d.trials.map(t=>new Option(label(t),t.round+"/"+t.candidate)));
+  $("choice").value=selected;
+  select(following||$("choice").selectedIndex<0?latestTrial():$("choice").selectedIndex);
+  list("events",events);
+  list("calls",d.calls);
+  resize();
+}
+async function poll(){
+  let delay=1800;
+  try{
+    const response=await fetch("/api/blender",{cache:"no-store"});
+    if(!response.ok)throw Error(response.status);
+    const text=await response.text();
+    $("error").textContent="";
+    if(text!==previous){
+      const state=JSON.parse(text);
+      if(state.run)render(state);
+      previous=text;
+    }
+    if(!data)delay=4500;
+    if(data?.status)return;
+  }catch(e){$("error").textContent="Disconnected. Retrying…"}
+  setTimeout(poll,delay);
+}
+if(replay)render(replay);else poll();
+</script>
+</html>

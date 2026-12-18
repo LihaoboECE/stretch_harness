@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stretch · Task monitor</title>
+<style>
+:root{color-scheme:light;--ink:#152e34;--muted:#526b71;--line:#d7e2e1;--sea:#006c63;--pale:#e0f2ed;--warn:#a23823;--frame:#23282c;font:15px/1.5 "Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--ink);background:#eff4f3;font-variant-numeric:tabular-nums;accent-color:var(--sea);scrollbar-color:#9bb6b1 transparent}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button,a,summary{cursor:pointer}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;color:inherit;border:0;border-radius:8px;background:none;padding:8px 12px;transition:background .16s,color .16s}
+button:hover,a:hover{background:var(--pale);color:var(--sea)}
+button:disabled{opacity:.52;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #29968d;outline-offset:3px}
+::selection{background:#b6ebe1;color:#112c33}
+[hidden]{display:none!important}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.bar,.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.bar{height:66px;border-bottom:1px solid var(--line);background:white}
+.wrap{width:min(1500px,94%);margin-inline:auto}
+.brand{font-size:22px;letter-spacing:-.7px;font-weight:700;gap:10px}
+.brand svg{width:30px;height:30px;color:var(--sea);stroke-width:2.3}
+.brand small{border-left:1px solid var(--line);padding-left:16px;margin-left:6px;font-size:15px;letter-spacing:0;font-weight:500}
+.status{font-size:13px;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.status:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.status.live{color:var(--sea)}
+.bad{color:var(--warn)!important}
+.menu{border:1px solid var(--line);font-size:14px}
+.mission{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:22px;padding:26px 0}
+.mission strong{font-size:32px;color:var(--sea);letter-spacing:-1px}
+h1{font-size:clamp(17px,1.45vw,22px);font-weight:600;line-height:1.4;max-width:70ch;text-wrap:pretty;overflow-wrap:anywhere}
+.budget{min-width:148px;display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.budget b{font-size:19px;color:var(--ink)}
+progress{width:100%;height:5px;border:0;border-radius:6px;overflow:hidden;background:#d4e1df}
+progress::-webkit-progress-bar{background:#d4e1df}
+progress::-webkit-progress-value{background:var(--sea)}
+progress::-moz-progress-bar{background:var(--sea)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(350px,1fr);background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.visual{min-width:0;display:flex;flex-direction:column;background:#172125;color:#f4faf8}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 18px;height:58px}
+.toolbar h2,.heading{font-size:15px;font-weight:600}
+.toolbar small{color:#b8cacb}
+.tabs{display:flex;flex-shrink:0;align-items:center;gap:3px}
+.tabs button{font-size:13px;padding:6px 11px;border-radius:6px;color:var(--muted)}
+.tabs button[aria-pressed=true]{background:var(--pale);color:var(--sea)}
+.visual .tabs button{color:#d4e2e3}
+.visual .tabs button:hover,.visual .tabs button[aria-pressed=true]{background:#36484c;color:white}
+.frame{position:relative;display:flex;width:100%;background:var(--frame);padding:0;color:#cbd9dc;cursor:zoom-in;border-radius:0;overflow:hidden;min-height:140px}
+.frame:hover{background:var(--frame);color:white}
+.frame:focus-visible{outline-offset:-4px}
+.frame img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.frame span{font-weight:400;font-size:14px;padding:14px}
+.frame svg{position:absolute;right:12px;bottom:12px;background:#16272bd9;color:white;padding:7px;width:32px;height:32px;border-radius:7px;opacity:.8}
+.frame:hover svg{opacity:1}
+.mainview{aspect-ratio:2.32;flex:1 0 auto;max-height:54vh;min-height:220px}
+.subview{aspect-ratio:3.65;flex:1 0 auto;max-height:33vh}
+.visual .second{border-top:1px solid #364345;height:44px}
+.side{display:flex;flex-direction:column;min-width:0}
+.map{position:relative;flex:1 1 auto;background:#e8eeed;min-height:clamp(210px,30vh,360px)}
+.map:hover{background:#e8eeed;color:var(--ink)}
+.map span{color:var(--muted)}
+.info{padding:18px 22px;display:grid;gap:9px}
+.info h2{font-size:20px;font-weight:650;letter-spacing:-.4px;overflow-wrap:anywhere}
+.info p{font-size:14px;color:var(--muted);max-height:6em;overflow:auto;overflow-wrap:anywhere}
+.subtle{font-size:13px;color:var(--muted);font-weight:400}
+.link{font-size:13px;color:var(--sea);padding:5px 7px}
+.link svg{width:16px;height:16px}
+form,.replay{border-top:1px solid var(--line);padding:16px 22px 18px}
+.compose{display:flex;align-items:end;gap:10px;margin-top:10px}
+textarea{font-size:14px;resize:vertical;min-height:66px;width:100%;padding:10px 12px;border-radius:8px;border:1px solid #bdcecc;background:#f8fbfa;caret-color:var(--sea)}
+textarea::placeholder{color:#5e7479}
+.primary{background:var(--sea);color:white;flex:none}
+.primary:hover{background:#00564f;color:white}
+.compose button{height:44px}
+.replay{color:var(--muted);font-size:14px}
+.replay b{color:var(--ink)}
+.timeline{padding:14px 0 20px;display:flex;align-items:center;gap:14px;font-size:14px}
+.timeline input{flex:1;min-width:60px;cursor:pointer;height:30px}
+.timeline button{padding:9px}
+.timeline output{white-space:nowrap;min-width:76px;text-align:center}
+.timeline .group{gap:3px}
+.timeline .group button{border:1px solid var(--line);background:white}
+.timeline .group button:enabled:hover{border-color:var(--sea)}
+.timeline .link{min-width:76px}
+#network{font-size:14px;padding:10px 0;color:var(--warn)}
+#receipt:not(:empty){margin-top:8px;font-size:13px;color:var(--sea)}
+dialog{border:0;color:var(--ink);padding:0}
+dialog::backdrop{background:#10242980}
+.drawer{margin:0 0 0 auto;width:min(580px,100%);height:100dvh;max-width:none;max-height:none;padding:20px 24px;overflow:auto}
+.drawer[open]{animation:enter .21s cubic-bezier(.2,1,.3,1)}
+@keyframes enter{from{transform:translateX(42px);opacity:.4}
+to{transform:translateX(0);opacity:1}
+}
+dialog h2{font-size:20px}
+.drawer nav{display:grid;gap:5px;padding:18px 0;border-bottom:1px solid var(--line)}
+nav a{justify-content:space-between;padding:12px 0;color:var(--sea)}
+nav a:hover{padding-inline:10px}
+.filters{margin:20px 0 12px;flex-wrap:wrap}
+select{background:white;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:14px}
+.filters{position:sticky;top:-20px;padding:14px 0;background:white;z-index:1;margin-top:0;border-bottom:1px solid var(--line)}
+#filters{flex-wrap:wrap;max-width:100%}
+#filters button{font-size:14px}
+.filters label{color:var(--muted);font-size:13px}
+.log{overflow-wrap:anywhere;font-size:14px;padding-bottom:30px}
+.log h3{margin:22px 0 5px;font-size:14px;letter-spacing:-.1px}
+.log h4{margin:12px 0 5px;color:var(--muted);font-size:12px}
+.log .intent{margin:0 0 8px;color:var(--muted);line-height:1.55}
+.log .entry{border-bottom:1px solid var(--line)}
+.entry>summary{display:flex;align-items:center;gap:10px;font-weight:600;padding:12px 0;cursor:pointer;list-style:none}
+.entry>summary:before{content:"";width:6px;height:6px;border:solid var(--sea);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);margin:0 4px;flex:none}
+.entry[open]>summary:before{transform:rotate(45deg)}
+.entry>summary:hover,.entry[open]>summary{color:var(--sea)}
+.entry small{color:var(--muted);font-weight:500;margin-left:auto;text-align:right;font-size:12px}
+.event-body{padding-bottom:12px}
+.event-body pre{margin:0 0 12px;max-height:40vh;overflow:auto}
+.raw summary{color:var(--sea);font-size:13px;cursor:pointer;margin-top:12px}
+.render{padding:0;display:block;margin-top:6px;width:100%;cursor:zoom-in}
+.render img{width:100%;border-radius:6px}
+#wristStatus{display:grid;grid-template-columns:1fr auto auto;gap:2px 10px;border-top:1px solid var(--line);border-radius:0;padding:12px 20px;text-align:left;font-size:14px}
+#wristStatus.engaged{background:#eff8f5;color:var(--sea)}
+#wristStatus svg{width:15px;height:15px;color:var(--sea)}
+#wristPhase{font-size:13px;font-weight:500;color:var(--muted);text-align:right}
+#wristSteps{grid-column:1/-1;height:3px;margin-top:5px}
+#wristTarget{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#links{grid-template-columns:1fr 1fr;gap:0 16px;padding:8px 0;font-size:14px}
+#links a:last-child{grid-column:1/-1}
+#links a{padding:9px 0}
+#links svg{width:15px}
+@media(max-width:520px){
+ #filters button{font-size:12px;padding:7px 6px}
+ #links{grid-template-columns:1fr}
+ #wristStatus{padding:12px 14px}
+ .filters{top:-15px}
+ .visual .toolbar:not(.second){height:auto;min-height:48px;flex-wrap:wrap}
+ .visual .toolbar small{font-size:12px}
+}
+pre{padding:12px;background:#f1f6f5;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Consolas,monospace;border-radius:8px}
+.lightbox{background:#182327;color:white;border-radius:12px;max-width:96vw;max-height:96vh}
+.lightbox img{display:block;max-width:94vw;max-height:80vh;min-width:min(640px,90vw);object-fit:contain}
+#session{overflow-wrap:anywhere;margin:10px 0}
+@media(max-width:900px){.workspace{grid-template-columns:minmax(0,1.3fr) minmax(310px,1fr)}
+.toolbar{padding:10px 12px}
+.mission{gap:14px}
+.info,form,.replay{padding:14px}
+.tabs button{padding:6px 8px}
+.subview{min-height:170px}
+.wrap{width:96%}
+}
+@media(max-width:740px){.wrap{width:93%}
+.bar{height:58px}
+.brand{font-size:19px}
+.brand small,.bar button span,.timeline>label{display:none}
+.mission{padding:18px 0;grid-template-columns:auto 1fr;gap:8px 15px}
+.mission h1{grid-area:2/1/3/3;font-size:17px}
+.mission strong{font-size:24px}
+.budget{justify-self:end;min-width:122px;gap:3px}
+.budget b{font-size:16px}
+.workspace{display:flex;flex-direction:column}
+.mainview,.subview{min-height:128px;flex:auto;max-height:none}
+.subview{aspect-ratio:2.83}
+.map{min-height:235px}
+.timeline{gap:6px}
+.timeline button{padding:6px}
+.timeline output{min-width:66px}.timeline .group{gap:2px}.timeline .link{font-size:12px}.filters .tabs{flex-wrap:wrap}.toolbar small{text-align:right}
+.timeline .link{min-width:58px}
+.drawer{padding:15px}
+.info h2{font-size:18px}
+.toolbar{height:48px}
+.visual .second{height:38px}
+.toolbar h2{font-size:14px}
+.status{font-size:12px}
+.bar .row{gap:8px}
+textarea{font-size:16px}
+}
+@media(min-width:741px){
+ .mainview,.subview{aspect-ratio:auto;flex:1.65 1 0;min-height:180px;max-height:none}
+ .subview{flex:1 1 0;min-height:130px}
+ .workspace{min-height:clamp(495px,calc(100dvh - 248px),880px)}
+ .info{padding:14px 20px;gap:6px}
+.info p{max-height:4.5em}
+ .map{min-height:190px}
+.timeline{padding:10px 0}
+}
+@media(min-width:741px) and (max-height:900px){
+ .bar{height:58px}
+.mission{padding:16px 0}
+.workspace{min-height:calc(100dvh - 214px)}
+ .toolbar{height:49px}
+.visual .second{height:38px}
+form{padding:12px 20px}
+.compose{margin-top:6px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none"><defs>
+<symbol id="logo" viewBox="0 0 28 28"><path d="M4 21h20M8 21V5h6v16M14 10h10v5h-4M4 25h5m10 0h5"/></symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol id="hamburger" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</defs></svg>
+<header class="bar"><div class="wrap row between">
+<div class="row brand"><svg><use href="#logo"/></svg>Stretch<small>Task monitor</small></div>
+<div class="row"><span id="status" class="status" role="status">Connecting</span><button class="menu" id="menu" aria-label="Open menu"><svg><use href="#hamburger"/></svg><span>Menu</span></button></div>
+</div></header>
+<main class="wrap">
+<div id="network" role="alert" hidden></div>
+<section class="mission"><strong id="task">—</strong><h1 id="mission">Loading task…</h1>
+<div class="budget"><div class="row between"><span>Rounds used</span><span><b id="round">0</b> / <span id="budget">—</span></span></div><progress id="progress" aria-label="Rounds used" value="0" max="1"></progress></div></section>
+<div class="workspace">
+<section class="visual">
+<div class="toolbar"><div class="tabs" id="cams"><button aria-pressed="true" aria-label="Head camera">Head</button><button aria-pressed="false" aria-label="Wrist camera">Wrist</button><button aria-pressed="false">Blender</button></div><small id="source">Waiting for data</small></div>
+<button class="frame mainview"><span>Waiting for camera feed</span><img hidden alt=""><svg><use href="#open"/></svg></button>
+<div class="toolbar second"><h2 id="secondary">Wrist camera</h2><small id="sample"></small></div>
+<button class="frame subview"><span>Waiting for camera feed</span><img hidden alt=""><svg><use href="#open"/></svg></button>
+</section>
+<aside class="side">
+<div class="toolbar"><h2>Map</h2><div id="maps" class="tabs"><button aria-pressed="true">Overhead</button><button aria-pressed="false">Navigation</button><button aria-pressed="false">Route</button></div></div>
+<button class="frame map"><span>Waiting for map</span><img hidden alt=""><svg><use href="#open"/></svg></button>
+<div class="info">
+<div class="row between"><span id="phase" class="subtle">Current action</span><button class="link" id="details">View log<svg><use href="#arrow"/></svg></button></div>
+<h2 id="action">Preparing simulation</h2><p id="intent"></p><span class="subtle" id="score" hidden></span>
+</div>
+<button id="wristStatus" aria-label="View Blender agent activity"><span>Blender agent</span><span id="wristPhase" aria-live="polite">Idle</span><svg><use href="#arrow"/></svg><span id="wristTarget" class="subtle" hidden></span><progress id="wristSteps" max="6" value="0" hidden aria-label="Wrist planning step"></progress></button>
+<form id="form" hidden><div class="row between"><label class="heading" for="input">Manual input</label><span class="subtle">Applies next round</span></div>
+<div class="compose"><textarea id="input" rows="2" maxlength="2000" required placeholder="Send instructions to the operator…"></textarea><button class="primary" id="send" disabled>Send<svg><use href="#arrow"/></svg></button></div>
+<p id="receipt" role="status"></p></form>
+<div class="replay" id="replay" hidden></div>
+</aside>
+</div>
+<div class="timeline">
+<label for="seek">Timeline</label><div class="row group"><button id="prev" aria-label="Previous round"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button><output id="selected" for="seek">Round 0</output><button id="next" aria-label="Next round"><svg><use href="#arrow"/></svg></button></div>
+<input id="seek" aria-label="Select round" type="range" min="0" max="0" value="0" step="1"><button class="link" id="latest">Follow latest</button>
+</div>
+</main>
+<dialog class="drawer" id="drawer" aria-labelledby="drawerTitle">
+<div class="row between"><h2 id="drawerTitle">Run log</h2><button aria-label="Close menu" data-close><svg><use href="#close"/></svg></button></div>
+<p class="subtle" id="session"></p>
+<nav id="links">
+<a href="/records" target="_blank" rel="noopener">Operator requests<svg><use href="#out"/></svg></a>
+<a href="/records?agent=wrist" target="_blank" rel="noopener">Wrist requests<svg><use href="#out"/></svg></a>
+<a href="/blender" target="_blank" rel="noopener">Blender workspace<svg><use href="#out"/></svg></a>
+</nav>
+<div class="filters">
+ <div id="filters" class="tabs" role="group" aria-label="Log category">
+  <button aria-pressed="true">Operator</button><button aria-pressed="false">Wrist</button>
+  <button aria-pressed="false">Navigation</button><button aria-pressed="false">Benchmark</button><button aria-pressed="false">System</button>
+ </div>
+ <div class="row between" style="margin-top:12px"><label for="scope" id="scopeLabel">Round history</label>
+ <select id="scope"><option value="all">All rounds</option><option value="one">Selected round</option></select></div>
+</div>
+<div id="logs" class="log"></div>
+</dialog>
+<dialog id="zoom" class="lightbox" aria-labelledby="caption"><div class="toolbar"><h2 id="caption"></h2><button aria-label="Close image" data-close><svg><use href="#close"/></svg></button></div><img alt=""></dialog>
+<script>
+const offline=/*offline*/null;
+const $=id=>document.getElementById(id), text=(id,str)=>$(id).textContent=str;
+const titles={navigate_to:'Navigate to target',move_gripper:'Move gripper',query_object:'Find object',sam3:'Segment target',scan_360:'Scan surroundings',graspgenx_pick:'Plan grasp',look_at:'Adjust camera',wait_for_event:'Wait for navigation',stop_navigation:'Stop navigation',birdseye:'View map',observe3d:'Inspect surface',refresh_map:'Update map',back_project:'Measure 3D coordinates',travel_arm:'Set travel pose',repair_object:'Correct surface estimate',compare_object:'Compare observations',consult_blender:'Request wrist plan',yield_plan:'Accept wrist plan',cancel_plan:'Cancel wrist plan',delete_object:'Remove map marker'};
+const phases={initializing:'Loading simulator and map',scanning:'Scan surroundings',capture:'Capturing observations',thinking:'Operator is deciding',decision:'Action selected',started:'Executing action',returned:'Action complete',waiting:'Wait for navigation',draining:'Scoring run',finished:'Run ended',mapping:'Updating navigation map',driving:'Following route',arrived:'Destination reached',blocked:'Route blocked',cancelled:'Canceled',rechecking:'Checking for obstacles',handoff:'Wrist planning',score:'Score',instruction:'Manual instruction'};
+const frames=[...document.querySelectorAll('.frame')], names=['Head camera','Wrist camera','Overhead map','Navigation map','Planned route'];
+let rows=[], meta={}, cursor=0, last=0, pinned=null, cam=0, map=0, filter=0, connected=false, sending=false;
+const chosen=()=>pinned??last;
+const latest=(arr,p)=>arr.findLast(p);
+function group(id,fn){
+ const buttons=[...$(id).children];
+ buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));fn(i)});
+}
+function showFrame(button,src,label,empty){
+ const img=button.querySelector('img'),msg=button.querySelector('span');
+ button.setAttribute('aria-label',label+', click to enlarge');
+ if(!src){img.onload=img.onerror=null;img.hidden=true;img.removeAttribute('src');msg.textContent=empty;button.disabled=true;return}
+ if(img.getAttribute('src')===src&&(!img.complete||img.naturalWidth))return;
+ button.disabled=true;img.hidden=true;msg.textContent='Loading image…';img.alt=label;
+ img.onload=()=>{img.hidden=false;button.disabled=false;msg.textContent=''};
+ img.onerror=()=>{msg.textContent='Frame unavailable. Try another round.';img.hidden=true;button.disabled=true};
+ img.src=src;
+}
+function renderImages(events,n){
+ const view=latest(events,e=>e.images?.length), route=latest(events,e=>e.role==='nav'&&e.view);
+ function image(i){
+   const path=view?.images[i];
+   if(!path)return '';
+   return offline?offline.images[view.record+'/'+path]:'/api/vlm/image?'+new URLSearchParams({record:view.record,path});
+ }
+ const sample=route?.cameras?.length&&(!view||view.transit||view.round<route.round)&&
+    (!view?.images?.[0]||events.indexOf(route)>events.indexOf(view));
+ function camera(i){
+   const name=i?'wrist':'head';
+   if(!sample)return image(i);
+   if(!route.cameras.includes(name))return '';
+   const key=route.view+'_'+name+'.png';
+   return offline?offline.images['navigation/'+key]:'/navigation/'+key;
+ }
+ const key=route?.view+'_route.png';
+ const src=map===2?(route?(offline?offline.images['navigation/'+key]:'/navigation/'+key):''):image(2+map);
+ const label=map===2&&route?(route.round?' · Round '+route.round:' · Setup'):view?.transit?' · At departure':'';
+ const empty=view?.transit?'No in-transit sample yet':'No camera data yet';
+ if(cam!==2)showFrame(frames[0],camera(cam),names[cam],empty);
+ const secondary=cam===0?1:0;
+ showFrame(frames[1],camera(secondary),names[secondary],empty);
+ const fallback=map===0&&!view&&route;
+ $('maps').firstElementChild.textContent=fallback?'Scan':'Overhead';
+ showFrame(frames[2],fallback?(offline?offline.images['navigation/'+key]:'/navigation/'+key):src,fallback?'Initial route':names[2+map]+label,map===2?'No route planned yet':'No map data yet');
+ text('secondary',names[secondary]);text('source',sample?'Planning · '+(route.round?'Round '+route.round:'Setup'):view?(view.transit?'In transit':'Stationary')+' · Round '+view.round:'Waiting for data');
+ text('sample',fallback?'Scanning · Showing route':map===2&&route?(route.round?'Route from round '+route.round:'Initial route'):view?.transit?'Map at departure':'');
+}
+function describe(e){
+ if(!e)return 'Waiting for first observation';
+ const action=e.tool||e.tools?.[0],name=titles[action]||action;
+ if(e.status==='error'||e.error)return (name||'Action')+' failed';
+ if(e.result?.arrived===false)return 'Destination not reached';
+ if(e.result?.target_reached===false)return (name||'Action')+' · Target not reached';
+ if(e.status==='cancelled'||e.status==='not_executed')return (name||'Action')+' · Not executed';
+ if(e.event==='returned'){
+  if(e.result?.arrived)return 'Destination reached';
+  return name+' · '+(e.result?.target_reached?'Target reached':'Done');
+ }
+ return name||phases[e.event]||e.event;
+}
+const wristStages={
+ started:'Loading scene',planning:'Planning',previews:'Previews ready',submitted:'Plan submitted',
+ ready:'Ready for review',dispatch:'Executing motion',request:'Measurement requested',
+ measured:'Measurement received',yield_plan:'Operator waiting',cancelled:'Canceled',
+ invalid_trial:'Invalid trial',rejected:'Rejected'
+};
+function wristLabel(d){
+ if(d.planning)return 'Planning · Step '+d.planning+' of 6';
+ if(d.checking)return ({preview_move:'Checking paths',inspect:'Changing view',rotation:'Checking rotation','GraspGen-X':'Checking grasps'}[d.checking]||d.checking)+' · '+d.count;
+ if(d.executed)return d.executed.reached===false?'Waypoint missed':d.executed.reached===true?'Waypoint reached':'Motion returned';
+ if(d.previews)return d.previews.length?d.previews.length+' preview'+(d.previews.length===1?'':'s')+' ready':'No usable preview';
+ return wristStages[Object.keys(wristStages).find(k=>k in d)]||'Wrist event';
+}
+function wristState(events){
+ let start,step,stage,view;
+ for(const e of events){
+  if(e.role!=='wrist'||!e.data)continue;
+  const d=e.data;
+  if(d.started){start=e;step=null;view=null}
+  if(d.planning){
+   step=d.planning;
+   if(!view)view={id:'current',round:start?.round??e.round};
+  }
+  if(!d.yield_plan||!stage)stage=e;
+  const id=d.previews?.[0]||d.submitted||d.ready||d.dispatch?.preview_id;
+  if(id)view={id,round:start?.round??e.round};
+ }
+ return {start,step,stage,view};
+}
+function wristImage(round,id){
+ if(id!=='current'&&!/^j\d+_\d+(?:_partial|_turn)?(?:_\d+)?$/.test(id))return '';
+ const key='round_'+String(round).padStart(3,'0')+'/'+id+'/views.png';
+ return offline?offline.images[key]:'/blender/'+key;
+}
+function renderWrist(events,n){
+ const {start,step,stage,view}=wristState(events);
+ const past=stage&&stage.round<n;
+ const ended=meta.status&&n===last;
+ const d=stage?.data;
+ const label=d?wristLabel(d):'Idle';
+ const target=start?.data.started?.target;
+ const recent=past||ended;
+ $('wristSteps').hidden=!step||recent;
+ $('wristSteps').value=step||0;
+ text('wristPhase',stage?[recent?'R'+stage.round:null,label].filter(Boolean).join(' · '):'Idle');
+ text('wristTarget',[target,step&&!d.planning?'Step '+step+' of 6':null].filter(Boolean).join(' · '));
+ $('wristTarget').hidden=!$('wristTarget').textContent;
+ $('wristStatus').classList.toggle('engaged',!!stage&&!recent&&!d.executed&&!d.cancelled&&!d.rejected);
+ $('wristPhase').classList.toggle('bad',!!(d?.rejected||d?.invalid_trial||d?.executed?.reached===false));
+ if(cam===2){
+  const caption=view?'Round '+view.round+' · '+(view.id==='current'?'Measured pose':view.id):'No preview';
+  showFrame(frames[0],view&&wristImage(view.round,view.id),'Blender · '+caption,'Waiting for a rendered candidate');
+  text('source',caption);
+ }
+}
+// Batch receipts follow all starts. Pair equal tool names in order within the originating round.
+function operatorRounds(events){
+ const rounds=new Map();
+ for(const e of events){
+  if(e.role!=='outer'||!['decision','started','returned','waiting'].includes(e.event))continue;
+  const number=e.origin??e.round;
+  if(!rounds.has(number))rounds.set(number,{number,calls:[]});
+  const group=rounds.get(number);
+  const add=(tool,args)=>{
+   const name=tool==='move_base'?'navigate_to':tool;
+   const item={tool:name,args,id:'call-'+number+'-'+group.calls.length};
+   group.calls.push(item);
+   return item;
+  };
+  if(e.event==='decision'){
+   group.decision=e;
+   (e.tools||[]).forEach((tool,i)=>{
+    const prior=group.calls.find(c=>c.tool===tool&&!c.selected);
+    const item=prior||add(tool,e.requested?.[i]);
+    item.selected=true;
+   });
+   continue;
+  }
+  const tool=e.event==='waiting'?'wait_for_event':e.tool;
+  const key=e.event==='returned'?'end':'start';
+  const item=group.calls.find(c=>c.tool===tool&&!c[key])||add(tool);
+  item[key]=e;
+  if(key==='start'){
+   item.position=group.calls.filter(c=>c!==item&&c.tool===tool&&c.start).length;
+   item.args=e.arguments??item.args;
+  }
+ }
+ return [...rounds.values()].sort((a,b)=>b.number-a.number);
+}
+function callStatus(item){
+ const {end,tool,start}=item;
+ if(end){
+  if(end.status==='not_executed')return 'Skipped';
+  if(end.status==='cancelled')return 'Canceled';
+  if(end.status==='error')return 'Error';
+  if(end.result?.arrived===false||end.result?.target_reached===false)return 'Not reached';
+  if(end.result?.arrived)return 'Arrived';
+  const state=end.result?.status;
+  return typeof state==='string'&&state?state[0].toUpperCase()+state.slice(1).replaceAll('_',' '):'Done';
+ }
+ if(tool==='wait_for_event'&&start)return 'Wait requested';
+ if(start)return meta.status||meta.replay?'No result':'Running';
+ return 'Decision';
+}
+function node(tag,content,cls){
+ const el=document.createElement(tag);
+ if(content!=null)el.textContent=content;
+ if(cls)el.className=cls;
+ return el;
+}
+function field(parent,title,value){
+ if(value==null||value==='')return;
+ parent.append(node('h4',title),node('pre',typeof value==='string'?value:JSON.stringify(value,null,2)));
+}
+const cachedCalls=new Map();
+async function execution(number,call){
+ const path='/api/calls/'+number+'/'+encodeURIComponent(call.tool)+'/'+call.position;
+ if(offline)return offline.calls?.filter(c=>c.round===number&&c.tool===call.tool)[call.position];
+ if(!cachedCalls.has(path)){
+  const response=await fetch(path);
+  if(!response.ok)return;
+  cachedCalls.set(path,await response.json());
+ }
+ return cachedCalls.get(path);
+}
+async function callDetails(body,group,item){
+ const {number,decision}=group, {start,end,tool}=item;
+ field(body,'Decision',decision?.round_note||decision?.narration);
+ field(body,'Arguments',item.args);
+ if(end&&end.round!==number)body.append(node('p','Returned in round '+end.round,'subtle'));
+ const result=node('div');
+ body.append(result);
+ if(start&&end&&end.status!=='not_executed'){
+  result.textContent='Loading result…';
+  try{
+   const raw=await execution(number,item);
+   result.replaceChildren();
+   if(raw){
+    field(result,raw.error?'Error':'Result',raw.error??raw.result);
+    if(raw.start!=null&&raw.end!=null)result.append(node('p','Simulation time · '+(raw.end-raw.start).toFixed(3)+' s','subtle'));
+   }
+  }catch{result.textContent='Full record unavailable.'}
+ }
+ if(!result.childElementCount&&end)field(result,'Recorded result',end.result??end.status);
+ if(!end&&tool==='wait_for_event'&&start)result.textContent='The next observation resumes the operator.';
+ if(!end&&!start)result.textContent='No separate execution result was recorded.';
+ const raw=node('details',null,'raw');
+ raw.append(node('summary','Event data'));
+ field(raw,'Events',[decision,start,end].filter(Boolean));
+ body.append(raw);
+}
+function logEntry(id,label,status,fill,opened,bad=false){
+ const block=node('details',null,'entry'),summary=node('summary'),body=node('div',null,'event-body');
+ block.dataset.id=id;
+ summary.append(node('span',label),node('small',status,bad?'bad':''));
+ block.append(summary,body);
+ block.ontoggle=()=>{if(block.open&&!body.childNodes.length)fill(body)};
+ block.open=opened.has(id);
+ return block;
+}
+function operatorLog(frag,events,opened,all){
+ for(const group of operatorRounds(events)){
+  const {number,calls,decision}=group;
+  if(!all&&number!==chosen())continue;
+  if(all)frag.append(node('h3','Round '+number));
+  const intent=decision?.round_note?.intent||decision?.narration;
+  if(intent)frag.append(node('p',intent,'intent'));
+  if(!calls.length){
+   frag.append(logEntry('note-'+number,'Decision','No tool',body=>field(body,'Decision',decision),opened));
+  }
+  for(const item of calls){
+   const status=callStatus(item);
+   frag.append(logEntry(item.id,item.tool,status,body=>callDetails(body,group,item),opened,['Not reached','Error'].includes(status)));
+  }
+ }
+}
+function category(e){
+ if(e.role==='wrist'||e.role==='nav')return e.role;
+ if(['score','finished','draining'].includes(e.event))return 'benchmark';
+ if(['decision','started','returned','waiting'].includes(e.event)&&e.status!=='error')return 'outer';
+ return 'system';
+}
+function detailLog(frag,events,role,opened,all){
+ let number;
+ const investigations=new Map();
+ for(const e of events){
+  if(e.data?.started)investigations.set(e.data.investigation,e.round);
+ }
+ for(let i=events.length-1;i>=0;i--){
+  const e=events[i],d=e.data;
+  if((!all&&e.round!==chosen())||category(e)!==role)continue;
+  if(all&&number!==e.round){number=e.round;frag.append(node('h3',number?'Round '+number:'Setup'))}
+  let title=describe(e),status='';
+  if(role==='wrist'){
+   title=wristLabel(d);
+   status=d.started?.target||d.submitted||d.ready||d.request?.tool||d.measured||d.dispatch?.preview_id||'';
+  }
+  if(e.event==='score')status=e.score+' / 100';
+  if(e.event==='finished')status=e.success?'Completed':'Incomplete';
+  if(e.event==='thinking')title='Operator request';
+  if(e.event==='instruction')status='#'+e.sequence;
+  const bad=e.status==='error'||e.event==='blocked'||d?.rejected||d?.invalid_trial||d?.executed?.reached===false;
+  const entry=logEntry('event-'+i,title,status,body=>{
+   if(role==='wrist'){
+    const ids=d.previews||(d.submitted?[d.submitted]:[]);
+    for(const id of ids){
+     const source=wristImage(investigations.get(d.investigation)??e.round,id);
+     if(!source)continue;
+     const btn=node('button',null,'render'),img=node('img');
+     img.alt='Blender preview '+id;img.src=source;img.onerror=()=>btn.replaceWith(node('p','Preview unavailable','subtle'));
+     btn.append(img);btn.onclick=()=>enlarge(img);body.append(btn);
+    }
+   }
+   field(body,'Event data',e);
+  },opened,bad);
+  frag.append(entry);
+ }
+}
+function logRows(){
+ const list=$('logs'), role=['outer','wrist','nav','benchmark','system'][filter], all=$('scope').value==='all';
+ text('scopeLabel',all?'Newest round first':chosen()?'Round '+chosen():'Setup');
+ const opened=new Set([...list.querySelectorAll('.entry[open]')].map(d=>d.dataset.id));
+ const frag=document.createDocumentFragment();
+ if(role==='outer')operatorLog(frag,rows,opened,all);
+ else detailLog(frag,rows,role,opened,all);
+ if(role==='benchmark'&&meta.status&&!rows.some(e=>e.event==='finished')&&(all||chosen()===last)){
+  frag.prepend(logEntry('result','Run '+meta.status,meta.score==null?'':meta.score+' / 100',body=>field(body,'Final result',{status:meta.status,success:meta.success,score:meta.score}),opened));
+ }
+ if(!frag.childNodes.length)frag.append(node('p',role==='outer'&&!meta.status&&chosen()===last?'Waiting for the operator’s decision.':'No events in this range.','subtle'));
+ list.replaceChildren(frag);
+}
+
+function updateForm(){
+ const active=!offline&&!meta.replay&&!meta.status;
+ $('form').hidden=!active;$('replay').hidden=active;
+ $('send').disabled=!connected||sending||!$('input').value.trim()||!active||pinned!==null;
+ $('form').querySelector('.subtle').textContent=pinned!==null?'Return to latest to send':'Applies next round';
+ if(!active)text('replay',meta.success===true?'Result · Task completed':meta.status==='interrupted'?'Run interrupted':meta.success===false?'Result · Task incomplete':'Replay · No score available');
+}
+function render(){
+ const n=chosen(), events=rows.filter(e=>e.round<=n), current=events.filter(e=>e.round===n);
+ const decision=latest(current,e=>e.event==='decision');
+ const nav=latest(events,e=>e.role==='nav');
+ const foreground=latest(current,e=>e.role!=='wrist'&&!['score','draining','finished','instruction'].includes(e.event));
+ const e=nav&&['mapping','driving','rechecking'].includes(nav.event)&&['waiting','capture'].includes(foreground?.event)?nav:foreground;
+ const score=latest(events,r=>r.event==='score')?.score??(n===last?meta.score:null);
+ $('score').hidden=score==null;text('score',score==null?'':'Benchmark score · '+score+' / 100');
+ const warning=e?.error||e?.status==='error'||e?.result?.arrived===false||e?.result?.target_reached===false||e?.event==='blocked';
+ const info=decision?.round_note;
+ const line=warning?(e.reason||e.result?.reason||e.error||e.result):info?.intent||decision?.narration||info?.progress||e?.intent;
+ text('task',meta.task||'—');text('mission',meta.instruction||'Waiting for task instructions');text('session',meta.run||'');text('budget',meta.budget??'—');text('round',last);
+ $('progress').hidden=!meta.budget;$('progress').max=meta.budget||1;$('progress').value=last;
+ text('selected',n?'Round '+n:'Setup');$('seek').min=rows.some(e=>e.round===0)||!last?0:1;$('seek').max=last;$('seek').value=n;
+ $('prev').disabled=n<=Number($('seek').min);$('next').disabled=n>=last;
+ $('latest').disabled=pinned===null;text('latest',pinned!==null?'Go to latest':meta.replay?'Final round':'Follow latest');
+ text('phase',(pinned!==null||meta.replay?'Recorded action':'Current action')+(e?.role==='nav'?' · Navigation':' · Operator'));
+ text('action',describe(e));$('action').classList.toggle('bad',!!warning);
+ text('intent',typeof line==='string'?line:line?JSON.stringify(line):'');$('intent').hidden=!line;
+ renderImages(events,n);renderWrist(events,n);updateForm();if($('drawer').open)logRows();
+}
+function select(n){pinned=n>=last?null:n;render()}
+$('prev').onclick=()=>select(chosen()-1);$('next').onclick=()=>select(chosen()+1);$('latest').onclick=()=>select(last);
+$('seek').oninput=e=>select(+e.target.value);
+group('cams',i=>{cam=i;render()});group('maps',i=>{map=i;render()});group('filters',i=>{filter=i;logRows();$('drawer').scrollTop=0});
+$('scope').onchange=logRows;
+function openLog(tab,scope){
+ $('scope').value=scope;
+ $('filters').children[tab].click();
+ $('drawer').showModal();
+ $('drawer').scrollTop=0;
+}
+$('menu').onclick=()=>openLog(0,'all');
+$('details').onclick=()=>openLog(0,'one');
+$('wristStatus').onclick=()=>openLog(1,pinned!==null&&rows.some(e=>e.round===chosen()&&e.role==='wrist')?'one':'all');
+$('links').hidden=!!offline;
+for(const b of frames)b.onclick=()=>enlarge(b.querySelector('img'));
+function enlarge(img){const target=$('zoom').querySelector('img');target.src=img.src;target.alt=img.alt;text('caption',img.alt);$('zoom').showModal()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d&&e.clientX<d.getBoundingClientRect().left)d.close()});
+$('input').oninput=updateForm;
+$('input').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing&&!$('send').disabled)$('form').requestSubmit()};
+$('form').onsubmit=async e=>{
+ e.preventDefault();if($('send').disabled)return;
+ sending=true;updateForm();const value=$('input').value;text('receipt','Sending…');
+ try{
+  const response=await fetch('/api/input',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:value.trim()})});
+  if(!response.ok)throw Error(response.status===409?'Run ended':'Could not send. Check your connection and try again.');
+  const data=await response.json();if($('input').value===value)$('input').value='';
+  text('receipt','Instruction #'+data.sequence+' queued');$('receipt').className='';
+ }catch(err){text('receipt',err.message);$('receipt').className='bad'}
+ finally{sending=false;updateForm()}
+};
+function accept(data){
+ if(meta.run&&meta.run!==data.run){cachedCalls.clear();rows=[];cursor=last=0;pinned=null;$('input').value='';text('receipt','')}
+ if(data.cursor!==cursor+data.events.length){rows=[];last=cursor=0;pinned=null;return}
+ const changed=!connected||data.cursor!==cursor||data.status!==meta.status;
+ for(const e of data.events){rows.push(e);last=Math.max(last,e.round||0);if(e.event==='finished'){data.status='finished';data.success=e.success;data.score=e.score}if(e.event==='instruction')text('receipt','Instruction #'+e.sequence+' delivered in round '+e.round)}
+ meta=data;cursor=data.cursor;connected=true;$('network').hidden=true;
+ const live=!offline&&!data.replay&&!data.status;
+ text('status',live?'Live':data.replay||offline?'Replay':'Ended');$('status').className='status'+(live?' live':'');
+ if(changed)render();
+}
+async function refresh(){
+ try{
+  const res=await fetch('/api/agents?'+new URLSearchParams({since:cursor,run:meta.run||''}),{cache:'no-store',signal:AbortSignal.timeout(5000)});
+  if(!res.ok)throw Error();accept(await res.json());
+ }catch{
+  connected=false;text('status','Disconnected');$('status').className='status bad';$('network').hidden=false;
+  text('network','Connection lost. Showing the last observation while reconnecting.');updateForm()
+ }
+ if(!meta.replay&&!meta.status)setTimeout(refresh,connected?600:2500);
+}
+if(offline)accept(offline);else refresh();
+</script>
+</body>
+</html>

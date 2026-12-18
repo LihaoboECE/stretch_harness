@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="milk_11">
+  <asset>
+    <mesh file="objects/objaverse/milk/milk_0/visual/model_normalized_0.obj" name="milk_0_model_normalized_0_vis" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/visual/model_normalized_1.obj" name="milk_0_model_normalized_1_vis" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_22.obj" name="milk_0_model_normalized_collision_22._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_23.obj" name="milk_0_model_normalized_collision_23._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_21.obj" name="milk_0_model_normalized_collision_21._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_20.obj" name="milk_0_model_normalized_collision_20._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_24.obj" name="milk_0_model_normalized_collision_24._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_30.obj" name="milk_0_model_normalized_collision_30._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_18.obj" name="milk_0_model_normalized_collision_18._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_19.obj" name="milk_0_model_normalized_collision_19._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_31.obj" name="milk_0_model_normalized_collision_31._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_25.obj" name="milk_0_model_normalized_collision_25._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_27.obj" name="milk_0_model_normalized_collision_27._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_26.obj" name="milk_0_model_normalized_collision_26._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_9.obj" name="milk_0_model_normalized_collision_9._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_8.obj" name="milk_0_model_normalized_collision_8._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_6.obj" name="milk_0_model_normalized_collision_6._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_7.obj" name="milk_0_model_normalized_collision_7._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_5.obj" name="milk_0_model_normalized_collision_5._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_4.obj" name="milk_0_model_normalized_collision_4._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_0.obj" name="milk_0_model_normalized_collision_0._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_1.obj" name="milk_0_model_normalized_collision_1._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_3.obj" name="milk_0_model_normalized_collision_3._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_2.obj" name="milk_0_model_normalized_collision_2._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_17.obj" name="milk_0_model_normalized_collision_17._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_16.obj" name="milk_0_model_normalized_collision_16._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_28.obj" name="milk_0_model_normalized_collision_28._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_14.obj" name="milk_0_model_normalized_collision_14._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_15.obj" name="milk_0_model_normalized_collision_15._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_29.obj" name="milk_0_model_normalized_collision_29._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_11.obj" name="milk_0_model_normalized_collision_11._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_10.obj" name="milk_0_model_normalized_collision_10._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_12.obj" name="milk_0_model_normalized_collision_12._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <mesh file="objects/objaverse/milk/milk_0/collision/model_normalized_collision_13.obj" name="milk_0_model_normalized_collision_13._coll" scale="0.18 0.18 0.18" refquat="0.7071067811865475 0.0 0.0 0.7071067811865476" />
+    <texture type="2d" name="milk_0_image0" file="objects/objaverse/milk/milk_0/visual/image0.png" />
+    <material name="milk_0_Materiale_tappo" texture="milk_0_image0" specular="0.5" shininess="0.164349142" />
+    <material name="milk_0_Opaco" texture="milk_0_image0" specular="0.5" shininess="0.25" />
+  </asset>
+  <worldbody>
+    <body name="milk_0_object" pos="436 0 1">
+      <site rgba="0 0 0 0" size="0.005" pos="0.0 0.0 -0.089663436" name="milk_0_bottom_site" />
+      <site rgba="0 0 0 0" size="0.005" pos="0.0 0.0 0.0892334106" name="milk_0_top_site" />
+      <site rgba="0 0 0 0" size="0.005" pos="0.027783513000000003 0.027783513000000003 -0.00021501270000000126" name="milk_0_horizontal_radius_site" />
+    <geom solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_0_vis" conaffinity="0" contype="0" group="1" material="milk_0_Opaco" mass="0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_1_vis" conaffinity="0" contype="0" group="1" material="milk_0_Materiale_tappo" mass="0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_22._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_23._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_21._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_20._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_24._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_30._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_18._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_19._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_31._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_25._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_27._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_26._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_9._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_8._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_6._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_7._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_5._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_4._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_0._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_1._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_3._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_2._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_17._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_16._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_28._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_14._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_15._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_29._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_11._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_10._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_12._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="milk_0_model_normalized_collision_13._coll" group="0" rgba="0.8 0.8 0.8 0.0" />
+      <freejoint name="milk_0_robocasa_free" /></body>
+  </worldbody>
+</mujoco>

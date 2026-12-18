@@ -1,0 +1,11 @@
+# Separate interpreter only. Install torch first. GraspGenX is loaded from source.
+numpy==1.26.4
+scipy==1.15.3
+trimesh==4.5.3
+omegaconf==2.4.0
+diffusers==0.39.0
+addict
+tqdm
+PyYAML
+Pillow
+filelock

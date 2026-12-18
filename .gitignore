@@ -1,0 +1,36 @@
+# Local credentials, configuration and dependencies
+*.env
+.env
+.env.*
+!.env.example
+gpu.env.*
+!gpu.env.example
+*.pem
+*.key
+.venv*/
+venv/
+.model_deps/
+.vlm-runtime/
+.stretch-sim-runtime/
+resources/
+weights/
+checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+
+# Caches, logs and private observations
+__pycache__/
+*.py[cod]
+*.log
+.pytest_cache/
+MUJOCO_LOG.TXT
+stretch_benchmark/runs/
+stretch_benchmark/previews/
+dist/
+*.egg-info/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

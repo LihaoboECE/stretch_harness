@@ -1,0 +1,11 @@
+# WSL and Linux launchers must keep Unix line endings on Windows checkouts.
+*.sh text eol=lf
+*.patch text eol=lf whitespace=-blank-at-eol
+*.sha256 text eol=lf
+*.env.example text eol=lf
+*.py text eol=lf
+*.xml text eol=lf
+*.jsonl text eol=lf
+*.md text eol=lf
+*.png binary
+*.docx binary

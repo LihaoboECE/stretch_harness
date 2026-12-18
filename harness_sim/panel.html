@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stretch · Model requests and responses</title>
+  <style>
+    :root{color-scheme:light;font-family:system-ui,"Noto Sans CJK SC",sans-serif;color:#172e36;background:#f2f5f4}
+    *{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:40px auto;padding:0 24px}
+    header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;margin-bottom:28px}
+    h1{font-size:28px;letter-spacing:-.6px;margin:0 0 8px}h2{font-size:15px;margin:0 0 16px;color:#53676e}
+    p{margin:0;color:#62767e;line-height:1.7}.connection{font-size:13px;white-space:nowrap}
+    .card{border:1px solid #d7e2e1;border-radius:14px;background:white;padding:22px}
+    .muted{color:#526b71}.error{color:#a23823}.vlm-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}
+    .vlm-feed{height:calc(100vh - 220px);overflow:auto;min-height:320px}
+    a{color:#006c63}summary{cursor:pointer}
+    .vlm-turn{border-top:1px solid #e5ecea;padding-top:18px}.vlm-turn:first-child{border-top:0;padding-top:0}.vlm-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#51696e;margin-bottom:10px}.vlm-state{margin-left:auto}
+    .bubble{width:min(92%,840px);border-radius:15px;padding:14px 16px;margin:8px 0;background:#edf3f1}.bubble.output{margin-left:auto;background:#e7f3ff}.bubble.error{background:#fff0ed}.bubble-label{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#45666a;margin-bottom:8px}.bubble pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+    .vlm-images{display:flex;gap:8px;overflow-x:auto;margin:12px 0}.vlm-images img{height:150px;max-width:240px;object-fit:contain;border-radius:10px;background:#dfe8e5}.raw{margin-top:10px}.raw summary{cursor:pointer;color:#45666a;font-size:12px}.raw pre{max-height:280px;overflow:auto;margin-top:8px}
+    [hidden]{display:none!important}
+    @media(max-width:700px){main{margin:20px auto;padding:0 12px}.card{padding:12px}h1{font-size:21px}.vlm-meta{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+<main>
+  <header><div><h1>Model requests and responses</h1><a href="/">Back to task monitor</a></div>
+    <span class="connection" id="vlm-status" role="status">Loading…</span></header>
+  <section class="card vlm" id="vlm-panel"><div class="vlm-head"><h2 id="agent-name">Operator</h2><span id="vlm-count"></span><a id="switch-agent" href="/records?agent=wrist">View wrist agent</a></div>
+    <div class="vlm-feed" id="vlm-feed"></div></section>
+</main>
+<script>
+  const el=id=>document.getElementById(id),vlmFeed=el("vlm-feed"),vlmStatus=el("vlm-status"),vlmCount=el("vlm-count");
+  const wrist=new URLSearchParams(location.search).get('agent')==='wrist';
+  const endpoint=wrist?'/api/wrist/vlm':'/api/vlm';
+  if(wrist){
+    document.title='Stretch · Blender wrist agent';
+    el('agent-name').textContent='Blender wrist agent';
+    el('switch-agent').textContent='View operator';
+    el('switch-agent').href='/records';
+  }
+  let vlmCursor=-1,vlmSignature=null;
+  function compact(value){
+    if(value==null)return "";if(typeof value==="string")return value;
+    if(Array.isArray(value))return value.map(compact).filter(Boolean).join("\n");
+    if(typeof value!=="object")return String(value);
+    if(value.kind==="binary")return `[image · ${value.media_type||"binary"} · ${value.size_bytes||0} bytes]`;
+    try{return JSON.stringify(value,null,2)}catch{return String(value)}
+  }
+  function partText(part){
+    if(!part||typeof part!=="object")return compact(part);
+    const kind=part.part_kind||part.kind||"part";
+    if(kind==="tool-call")return `[tool call] ${part.tool_name||"tool"} ${compact(part.args)}`.trim();
+    if(kind==="tool-return")return `[tool result] ${part.tool_name||"tool"}\n${compact(part.content)}`.trim();
+    if(kind==="thinking")return `[thinking]\n${compact(part.content)}`;
+    if(kind==="user-prompt"||kind==="text")return compact(part.content);
+    return "content" in part?`[${kind}]\n${compact(part.content)}`:`[${kind}]\n${compact(part)}`;
+  }
+  function requestText(request){
+    const messages=Array.isArray(request.messages)?request.messages:[];
+    let hasSystem=false;
+    const sections=messages.map((message,index)=>{
+      const kind=message.kind||message.message_kind||`message ${index+1}`;
+      const parts=Array.isArray(message.parts)?message.parts:[message];
+      if(parts.some(part=>(part?.part_kind||part?.kind)==="system-prompt"))hasSystem=true;
+      return `[${kind}]\n${parts.map(partText).filter(Boolean).join("\n")}`;
+    });
+    if(!hasSystem&&request.system_prompt)sections.unshift(`[system]\n${request.system_prompt}`);
+    return sections.filter(Boolean).join("\n\n")||"—";
+  }
+  function responseText(response){
+    const parts=response&&response.response&&response.response.parts;
+    return Array.isArray(parts)&&parts.length?parts.map(partText).filter(Boolean).join("\n\n")||"—":"—";
+  }
+  function imageRefs(value,found=new Map()){
+    if(Array.isArray(value)){value.forEach(item=>imageRefs(item,found));return found}
+    if(!value||typeof value!=="object")return found;
+    if(value.kind==="binary"&&typeof value.path==="string"&&typeof value.media_type==="string"&&value.media_type.startsWith("image/"))found.set(value.path,value);
+    Object.values(value).forEach(item=>imageRefs(item,found));return found;
+  }
+  function details(label,value){
+    const node=document.createElement("details"),summary=document.createElement("summary"),pre=document.createElement("pre");
+    node.className="raw";summary.textContent=label;pre.textContent=JSON.stringify(value,null,2);node.append(summary,pre);return node;
+  }
+  function bubble(kind,label,text,rawLabel,raw){
+    const node=document.createElement("div"),caption=document.createElement("span"),pre=document.createElement("pre");
+    node.className=`bubble ${kind}`;caption.className="bubble-label";caption.textContent=label;pre.textContent=text;node.append(caption,pre,details(rawLabel,raw));return node;
+  }
+  function renderVlm(data){
+    if(data.unchanged)return;const records=Array.isArray(data.records)?data.records:[];
+    const signature=records.map(record=>`${record.id}:${record.response?.recorded_at||""}:${record.error?.recorded_at||""}`).join("|");
+    if(signature===vlmSignature)return;vlmSignature=signature;
+    if(!records.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Waiting for model requests…";vlmFeed.replaceChildren(empty);vlmCount.textContent="";return}
+    const turns=records.map((record,index)=>{
+      const turn=document.createElement("article"),meta=document.createElement("div");turn.className="vlm-turn";meta.className="vlm-meta";
+      for(const text of [`#${record.request?.request_number||index+1}`,record.request?.model||"Unknown model"]){const span=document.createElement("span");span.textContent=text;meta.append(span)}
+      const state=document.createElement("span");state.className="vlm-state";state.textContent=record.error?"Request failed":record.response?"Received":"Awaiting response";meta.append(state);turn.append(meta);
+      const input=bubble("input","Model input",requestText(record.request||{}),"Raw request",record.request||{}),images=[...imageRefs(record.request).values()];
+      if(images.length){const strip=document.createElement("div");strip.className="vlm-images";images.forEach((reference,imageIndex)=>{const image=document.createElement("img"),query=new URLSearchParams({record:record.id,path:reference.path});image.loading="lazy";image.alt=`Model input image ${imageIndex+1}`;image.src=`${endpoint}/image?${query}`;strip.append(image)});input.insertBefore(strip,input.lastElementChild)}
+      turn.append(input);
+      if(record.error)turn.append(bubble("output error","VLM error",`${record.error.type||"Error"}: ${record.error.message||""}`,"Raw error",record.error));
+      else if(record.response)turn.append(bubble("output","Model output",responseText(record.response),"Raw response",record.response));
+      else turn.append(bubble("output","Model output","Awaiting response…","Request status",{}));
+      return turn;
+    });
+    const tail=vlmFeed.scrollHeight-vlmFeed.scrollTop-vlmFeed.clientHeight<50;vlmFeed.replaceChildren(...turns);vlmCount.textContent=`${records.length} ${records.length===1?"request":"requests"}`;if(tail)vlmFeed.scrollTop=vlmFeed.scrollHeight;
+  }
+  async function refresh(){
+    try {
+      const response=await fetch(endpoint+'?since='+vlmCursor,{cache:'no-store'});
+      if(!response.ok)throw Error();
+      const data=await response.json();
+      if(Number.isInteger(data.version))vlmCursor=data.version;
+      renderVlm(data);
+      vlmStatus.textContent='Synced';
+    }catch{vlmStatus.textContent='Disconnected. Retrying…'}
+    finally{setTimeout(refresh,2000)}
+  }
+  refresh();
+</script>
+</body></html>
